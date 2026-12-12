@@ -251,5 +251,58 @@ class PatternTests(unittest.TestCase):
             self.assertTrue((s.loc[on, "side"] == -dr).all())
 
 
+class EffectsScanHelpers(unittest.TestCase):
+    """Locks the gap/VWAP feature math used by effects_scan.py."""
+
+    @staticmethod
+    def _flat_day(date_str, o, h, l, c, v, bars=7):
+        idx, rows = [], []
+        day = pd.Timestamp(date_str)
+        for k in range(bars):
+            idx.append(day.tz_localize(TZ) + pd.Timedelta(hours=9, minutes=30 + 60 * k))
+            rows.append((o, h, l, c, v))
+        return pd.DataFrame(
+            rows,
+            index=pd.DatetimeIndex(idx),
+            columns=["Open", "High", "Low", "Close", "Volume"],
+        )
+
+    def test_gap_and_vwap_features_match_hand_computed_values(self):
+        # Two complete 60-minute sessions. Day 2 opens 10% above day 1's
+        # close, so effects_scan.py's gap (day_open / prev_close - 1) must
+        # come out to exactly 110/101 - 1.
+        day1 = self._flat_day("2024-03-04", 100.0, 102.0, 98.0, 101.0, 1000)
+        day2 = self._flat_day("2024-03-05", 110.0, 112.0, 109.0, 111.0, 2000)
+        df = pd.concat([day1, day2])
+
+        clean, rep = sa.validate_and_clean(df)
+        self.assertEqual(rep["days"], 2)
+        self.assertEqual(rep["rows_out"], 14)
+
+        f = sa.add_features(clean, or_minutes=60)
+
+        # VWAP: volume-weighted typical price within each day.
+        tp = (f.High + f.Low + f.Close) / 3
+        expected_vwap = (tp * f.Volume).groupby(f["date"]).cumsum() / f.Volume.groupby(f["date"]).cumsum()
+        np.testing.assert_allclose(f.vwap, expected_vwap)
+        np.testing.assert_allclose(
+            f.vwap[f["date"] == pd.Timestamp("2024-03-04", tz=TZ)], (102 + 98 + 101) / 3
+        )
+        np.testing.assert_allclose(
+            f.vwap[f["date"] == pd.Timestamp("2024-03-05", tz=TZ)], (112 + 109 + 111) / 3
+        )
+
+        # Prev close and gap (effects_scan.py):
+        #   gap = day_open / prev_close - 1, evaluated on the first bar.
+        day_open = f.groupby("date").Open.transform("first")
+        gap = day_open / f.prev_close - 1
+        d2 = f[f["date"] == pd.Timestamp("2024-03-05", tz=TZ)]
+        np.testing.assert_allclose(d2.prev_close, 101.0)
+        self.assertAlmostEqual(gap[d2.index].iloc[0], 110 / 101 - 1, places=12)
+        # The first day has no previous close, so its gap is undefined.
+        d1 = f[f["date"] == pd.Timestamp("2024-03-04", tz=TZ)]
+        self.assertTrue(gap[d1.index].isna().all())
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

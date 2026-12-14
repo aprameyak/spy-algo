@@ -303,9 +303,6 @@ class EffectsScanHelpers(unittest.TestCase):
         d1 = f[f["date"] == pd.Timestamp("2024-03-04", tz=TZ)]
         self.assertTrue(gap[d1.index].isna().all())
 
-        # effects_scan.py measures VWAP deviation as Close - vwap.
-        # On these flat bars VWAP equals the typical price, so day 1 is
-        # 101 - (102 + 98 + 101) / 3 and day 2 is 111 - (112 + 109 + 111) / 3.
         np.testing.assert_allclose(
             (f.Close - f.vwap)[f["date"] == pd.Timestamp("2024-03-04", tz=TZ)],
             101 - (102 + 98 + 101) / 3,

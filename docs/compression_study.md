@@ -4,6 +4,19 @@ Strategy: `compression_v1` (see `frozen/compression_v1.json`). No parameters wer
 
 Caveats that apply to everything below: compression was picked out of 22 approaches after seeing results, and part of the test period (Aug to Nov 2026) was looked at during earlier exploration. Neither the test period nor the p-values here are independent confirmation.
 
+
+## Frozen configuration
+
+`frozen/compression_v1.json` records the compression_v1 parameters that were fixed before the test period was scored. Development uses bars before 2024-01-01. The test period starts on 2024-01-01. Block bootstrap intervals use 10-day blocks, as stored in that file under `evaluation.block_bootstrap_days`.
+
+Rebuild the study with:
+
+```sh
+.venv/bin/python run_compression_study.py
+.venv/bin/python run_compression_signal.py
+.venv/bin/python make_compression_report.py
+```
+
 ## 1. Audit
 
 | Check | SPY | QQQ |

@@ -1,8 +1,13 @@
-import sys
+import argparse
 import numpy as np, pandas as pd
 import spyalgo as sa
 
-NSIM = int(sys.argv[1]) if len(sys.argv) > 1 else 300
+parser = argparse.ArgumentParser(description="Compare 15m strategies against a random-entry baseline.")
+parser.add_argument("--nsim", type=int, default=300, help="random baseline simulations per strategy (default: 300)")
+args = parser.parse_args()
+if args.nsim < 1:
+    parser.error("--nsim must be at least 1")
+NSIM = args.nsim
 raw = pd.read_csv("data/SPY_15m.csv", index_col=0)
 raw.index = pd.to_datetime(raw.index, utc=True).tz_convert(sa.TZ)
 df, _ = sa.validate_and_clean(raw)

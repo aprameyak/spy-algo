@@ -1,6 +1,6 @@
 # Diagnostics
 
-Exploratory analyses on the 22 approaches, SPY and QQQ 15m bars, 2021-01-04 to 2026-11-20. Code: `run_diagnostics.py`. Results are descriptive. Any filter suggested by them would be a new hypothesis and needs fresh data before it counts. The 2024 onward period is partly contaminated (see the README), so none of this is independent confirmation.
+Exploratory analyses on the 22 approaches (summarized in [findings.md](findings.md)), SPY and QQQ 15m bars, 2021-01-04 to 2026-11-20. Code: `run_diagnostics.py`. Results are descriptive. Any filter suggested by them would be a new hypothesis and needs fresh data before it counts. The 2024 onward period is partly contaminated (see the README), so none of this is independent confirmation. For the focused follow-up on compression, see [compression_study.md](compression_study.md).
 
 ## Costs and entry delay
 

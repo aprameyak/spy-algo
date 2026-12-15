@@ -313,5 +313,31 @@ class EffectsScanHelpers(unittest.TestCase):
         )
 
 
+class CompareValidationTests(unittest.TestCase):
+    def test_validate_interval_accepts_supported_and_rejects_invalid(self):
+        import compare
+
+        self.assertEqual(compare.validate_interval("5m"), "5m")
+        self.assertEqual(compare.validate_interval("1h"), "1h")
+        for bad in ("15m", "1d", "", "bad"):
+            with self.subTest(iv=bad):
+                with self.assertRaises(ValueError):
+                    compare.validate_interval(bad)
+
+    def test_validate_dataset_and_nsim_reject_invalid_inputs(self):
+        import compare
+
+        with self.assertRaises(ValueError):
+            compare.validate_dataset(pd.DataFrame(), "5m")
+        with self.assertRaises(ValueError):
+            compare.validate_dataset(pd.DataFrame({"Close": [100.0]}), "5m")
+        with self.assertRaises(ValueError):
+            compare.validate_nsim(0)
+
+        valid_df = synth(days=2, bm=60)
+        self.assertIs(compare.validate_dataset(valid_df, "1h"), valid_df)
+        self.assertEqual(compare.validate_nsim(50), 50)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

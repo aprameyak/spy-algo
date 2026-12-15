@@ -1,6 +1,6 @@
 # Findings
 
-Everything tested in this repo, in order, with where to find the detail.
+Everything tested in this repo, in order, with where to find the detail. See [the docs index](README.md) and [the approaches overview](approaches/README.md) for quick navigation.
 
 ## Data
 
@@ -70,4 +70,4 @@ Opening range retest, six reference levels (first 15m candle, first 30m range, o
 
 ## Conclusion
 
-No tested approach has a reliable edge. Compression breakout is the only one worth following, and only forward data after 2026-11-20 can settle whether it is real.
+No tested approach has a reliable edge. [Compression breakout](approaches/compression.md) (examined in detail in the [compression study](compression_study.md) and [diagnostics study](diagnostics.md)) is the only one worth following, and only forward data after 2026-11-20 can settle whether it is real.

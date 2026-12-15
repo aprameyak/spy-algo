@@ -1,6 +1,6 @@
 # Compression breakout: focused diagnostic study
 
-Strategy: `compression_v1` (see `frozen/compression_v1.json`). No parameters were changed or chosen using the 2024 to 2026 test period. Data: SPY and QQQ 15m bars, 2021-01-04 to 2026-11-20, development period before 2024-01-01 and test period from 2024-01-01. Code: `run_compression_study.py`, `run_compression_signal.py`, `make_compression_report.py`.
+Strategy: [compression](approaches/compression.md) / `compression_v1` (see `frozen/compression_v1.json`; summarized alongside other approaches in [findings.md](findings.md) and [diagnostics.md](diagnostics.md)). No parameters were changed or chosen using the 2024 to 2026 test period. Data: SPY and QQQ 15m bars, 2021-01-04 to 2026-11-20, development period before 2024-01-01 and test period from 2024-01-01. Code: `run_compression_study.py`, `run_compression_signal.py`, `make_compression_report.py`.
 
 Caveats that apply to everything below: compression was picked out of 22 approaches after seeing results, and part of the test period (Aug to Nov 2026) was looked at during earlier exploration. Neither the test period nor the p-values here are independent confirmation.
 

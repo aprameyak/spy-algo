@@ -29,9 +29,13 @@ def main():
     ap.add_argument("--strategy", default="orb", choices=list(sa.STRATEGIES))
     ap.add_argument("--params", default="{}")
     ap.add_argument("--name", default=None)
+    ap.add_argument("--dry-run", action="store_true", help="check the settings and exit")
     a = ap.parse_args()
     params = json.loads(a.params)
     name = a.name or f"{a.strategy}_{a.interval}_{a.mode}"
+    if a.dry_run:
+        print(f"ok: {name} params={params}")
+        return
     os.makedirs("state", exist_ok=True)
     path = f"state/{name}.json"
     risk = sa.Risk(max_trades_per_day={'ml': 7, 'pattern': 4}.get(a.strategy, 1))
